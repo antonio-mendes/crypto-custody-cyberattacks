@@ -1,0 +1,31 @@
+date,event,kind,customers_whole,amount_usd,note,status_basis,date_basis
+2019-05-07,Binance hack,hack,yes,40000000.0,SAFU covered,recall,matches DefiLlama incident date
+2020-09-25,KuCoin hack,hack,yes,280000000.0,covered by exchange and insurance,"partly verified: most funds recovered, per exchange",recall (DefiLlama lists 2020-09-29)
+2021-08-19,Liquid Global hack,hack,yes,97000000.0,covered with FTX loan,recall,matches DefiLlama incident date
+2021-12-04,BitMart hack,hack,yes,200000000.0,pledged to cover; payment disputed,ambiguous: exchange pledged reimbursement; reports that many clients were unpaid weeks later,matches DefiLlama incident date
+2021-12-11,AscendEX hack,hack,yes,78000000.0,exchange pledged to cover,recall,matches DefiLlama incident date
+2022-01-18,Crypto.com hack,hack,yes,34000000.0,covered,recall,recall (not in DefiLlama)
+2023-09-12,CoinEx hack,hack,yes,55000000.0,covered,recall,matches DefiLlama incident date
+2023-11-10,Poloniex hack,hack,yes,126000000.0,covered,recall,matches DefiLlama incident date
+2023-11-22,HTX hack,hack,yes,30000000.0,covered,recall,matches DefiLlama incident date
+2024-05-31,DMM Bitcoin hack,hack,yes,305000000.0,covered via group financing,recall,matches DefiLlama incident date
+2024-06-22,BtcTurk hack,hack,yes,54000000.0,covered,recall,matches DefiLlama incident date
+2024-09-20,BingX hack,hack,yes,43000000.0,covered,recall,matches DefiLlama incident date
+2025-01-23,Phemex hack,hack,yes,85000000.0,covered,recall,matches DefiLlama incident date
+2025-02-21,Bybit hack,hack,yes,1400000000.0,covered with loans and reserves,recall,matches DefiLlama incident date
+2025-06-18,Nobitex hack,hack,yes,82000000.0,exchange pledged to cover,recall,matches DefiLlama incident date
+2025-07-19,CoinDCX hack,hack,yes,44000000.0,covered from treasury,recall,matches DefiLlama incident date
+2025-08-14,BtcTurk hack,hack,yes,48000000.0,covered,recall,matches DefiLlama incident date
+2025-09-09,SwissBorg hack,hack,yes,42000000.0,covered,recall,matches DefiLlama incident date
+2025-11-26,Upbit hack,hack,yes,36000000.0,covered,recall,matches DefiLlama incident date
+2026-09-24,Bitget hack,hack,yes,387000000.0,covered by User Protection Fund; withdrawals suspended 24 to 28 Sep 2026,"verified: The Block and Cointelegraph, Sep 2026",matches DefiLlama incident date
+2026-10-29,Binance hack,hack,yes,6360000000.0,pledged 30 Oct 2026 to cover all losses (SAFU and company funds); withdrawals suspended until 1 Nov,verified: Binance statement 30 Oct 2026 via news coverage,matches DefiLlama incident date
+2019-01-14,Cryptopia hack,hack,no,16000000.0,exchange liquidated,recall,matches DefiLlama incident date
+2021-04-21,Thodex collapse,failure,no,2000000000.0,exit scam,recall,recall
+2022-06-13,Celsius freezes withdrawals,failure,no,4700000000.0,bankruptcy,recall,"confirmed against a public source on 16 Nov 2026 (announced 12 Jun 2022 US time, 13 Jun UTC)"
+2022-07-01,Voyager suspends withdrawals,failure,no,1300000000.0,bankruptcy,recall,confirmed against a public source on 16 Nov 2026
+2022-07-20,Zipmex suspends withdrawals,failure,no,50000000.0,,recall,confirmed against a public source on 16 Nov 2026
+2022-08-08,Hodlnaut suspends withdrawals,failure,no,190000000.0,,recall,recall
+2022-11-08,FTX halts withdrawals,failure,no,8000000000.0,bankruptcy,recall,confirmed against a public source on 16 Nov 2026 (withdrawals halted 8 Nov 2022)
+2022-11-16,Genesis suspends withdrawals,failure,no,3000000000.0,withdrawals frozen since Nov 2022,recall,"withdrawal suspension date (16 Nov 2022), changed in v9 from bankruptcy filing (19 Jan 2023) to match the FTX dating rule"
+2024-07-18,WazirX hack,hack,no,235000000.0,losses socialised to users,"verified: withdrawals suspended, losses not made good at the time",confirmed against a public source on 16 Nov 2026
