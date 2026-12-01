@@ -2,10 +2,10 @@
 
 Event lists and analysis code for the paper by Antonio Mendes (2026).
 
-Preprint: SSRN link to be added.
+Preprint: [SSRN](https://ssrn.com/abstract=7732759), DOI: [10.2139/ssrn.7732759](https://doi.org/10.2139/ssrn.7732759).
 
 ## Citation
-Mendes, A. (2026). Do Holders React to Cyberattack News? Short-Run Evidence on Cryptoasset Custody. Preprint, SSRN.
+Mendes, A. (2026). Do Holders React to Cyberattack News? Short-Run Evidence on Cryptoasset Custody. Preprint, SSRN. https://doi.org/10.2139/ssrn.7732759
 
 ## lists/
 Set numbering follows the paper.
