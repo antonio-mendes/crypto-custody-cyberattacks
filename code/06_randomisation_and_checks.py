@@ -20,7 +20,8 @@ def rand_test(dates,a,b,c,B=10000,series=None):
 for c in ('eth_on_exch','btc_on_exch'):
     print('RAND pooled',c,{k:round(v,3) for k,v in rand_test(pool_dates,0,7,c).items()})
 # 2. no-controls version for pooled set
-D='data'
+D='data/raw'
+import os; END=pd.Timestamp(os.environ.get('SAMPLE_END','2026-12-20'))  # last day of the sample
 cm=pd.read_csv(f'{D}/market_coinmetrics_daily.csv',parse_dates=['date'])
 for a_,c in (('eth','eth_on_exch'),('btc','btc_on_exch')):
     raw=(np.log(cm[cm.asset==a_].set_index('date').SplyExNtv).diff()*1e4).reindex(AR.index)
@@ -34,3 +35,11 @@ print(main[main.outcome.isin(['btc_active_addr','dex_volume'])&(main.set=='Poole
 # 4. FTX leave-one-out naive vs recomputed already: report both
 r_all=analyse(bore,1,7,'btc_on_exch'); r_ex=analyse(bore[bore!=pd.Timestamp('2022-11-08')],1,7,'btc_on_exch')
 print('bore all',round(r_all['est'],1),'excl FTX recomputed',round(r_ex['est'],1),'naive',round((r_all['est']*10+353)/9,1))
+# 5. standard event study: same clusters, no same-year baseline
+def standard(dates,a,b,c,path):
+    A=pd.read_csv(path,index_col=0,parse_dates=True); s=A[c][::-1].rolling(b-a+1,min_periods=b-a+1).sum()[::-1].shift(-a)
+    d=pd.DatetimeIndex(pd.to_datetime(dates)).sort_values(); v=s.reindex(d).dropna(); g=clusters(pd.Series(v.index)); G=len(set(g)); m=v.mean()
+    se=np.sqrt(G/(G-1)*(pd.Series(v.values-m).groupby(g).sum()**2).sum())/len(v); t=stats.t.ppf(.975,G-1); return f'{m:+.0f} [{m-t*se:+.0f},{m+t*se:+.0f}]'
+import os
+for f in ('out/abnormal_daily.csv','out/abnormal_daily_nowins.csv'):
+    if os.path.exists(f): print('STANDARD',f,{c:standard(pool_dates,0,7,c,f) for c in ('btc_on_exch','eth_on_exch')})

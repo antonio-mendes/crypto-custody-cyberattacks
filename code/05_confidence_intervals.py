@@ -1,7 +1,8 @@
 import sys, pandas as pd, numpy as np
 from scipy import stats
 rng=np.random.default_rng(17)
-D='data'
+D='data/raw'
+import os; END=pd.Timestamp(os.environ.get('SAMPLE_END','2026-12-20'))  # last day of the sample
 # usage: python code/05_confidence_intervals.py [abnormal_file] [output_file]
 # e.g. out/abnormal_daily_nowins.csv out/ci_events_nowins.csv for the unwinsorised check
 ARPATH=sys.argv[1] if len(sys.argv)>1 and sys.argv[1].endswith('.csv') else 'out/abnormal_daily.csv'

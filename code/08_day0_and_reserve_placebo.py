@@ -1,7 +1,8 @@
 # Table 3 day-0 changes in exchange-tagged supply, and the placebo for Fig. 2:
 # the same peer-relative reserve ratio computed for every other exchange in each hack window.
 import pandas as pd
-D='data'
+D='data/raw'
+import os; END=pd.Timestamp(os.environ.get('SAMPLE_END','2026-12-20'))  # last day of the sample
 cm=pd.read_csv(f'{D}/market_coinmetrics_daily.csv',parse_dates=['date'])
 stolen={('2025-02-21','eth'):401347,('2025-02-21','btc'):0,('2026-10-29','btc'):18270,('2026-10-29','eth'):200630}
 for (d,a),st in stolen.items():

@@ -1,6 +1,7 @@
 import pandas as pd, numpy as np, statsmodels.api as sm, sys, warnings
 warnings.filterwarnings('ignore')
-D='data'; rng=np.random.default_rng(7)
+D='data/raw'; rng=np.random.default_rng(7)
+import os; END=pd.Timestamp(os.environ.get('SAMPLE_END','2026-12-20'))  # last day of the sample
 cm=pd.read_csv(f'{D}/market_coinmetrics_daily.csv',parse_dates=['date'])
 b=cm[cm.asset=='btc'].set_index('date'); e=cm[cm.asset=='eth'].set_index('date')
 st=pd.read_csv(f'{D}/stablecoins_total_daily.csv',parse_dates=['date']).set_index('date').total_circulating_usd
@@ -11,7 +12,7 @@ cexb=cex[bal].loc['2023-01-01':].interpolate(limit=3).sum(axis=1,min_count=len(b
 fr=pd.read_csv(f'{D}/macro_fred_daily.csv',parse_dates=['date']).pivot(index='date',columns='series',values='value')
 fg=pd.read_csv(f'{D}/crypto_fear_greed_daily.csv',parse_dates=['date']).set_index('date').fear_greed
 dex=pd.read_csv(f'{D}/dex_volume_daily.csv',parse_dates=['date']).set_index('date').dex_volume_usd
-idx=pd.date_range('2019-01-01','2026-11-14')
+idx=pd.date_range('2019-01-01',END)
 dl=lambda s: (np.log(s.reindex(idx).where(lambda x:x>0)).diff()*1e4)  # bps
 Y=pd.DataFrame({
  'btc_on_exch':dl(b.SplyExNtv),'eth_on_exch':dl(e.SplyExNtv),
@@ -45,7 +46,7 @@ def car(col,dates,k,pre=0):
     return v[~np.isnan(v)]
 rows=[]
 for name,dates in sets.items():
-    dates=pd.to_datetime(dates); dates=dates[(dates>='2019-06-01')&(dates<='2026-11-07')]
+    dates=pd.to_datetime(dates); dates=dates[(dates>='2019-06-01')&(dates<=END)]
     for col in AR:
         valid=AR[col].dropna().index
         for k in (3,7,14):
