@@ -53,7 +53,7 @@ for k in (7,14):
         th=h[(h.cex==r.cex)&(h.date==r.date)].amount_usd.iloc[0]/lev.loc[r.date-pd.Timedelta(days=1),r.cex]
         med=gg.drop(columns=r.cex).median(axis=1); ex=g[r.cex]-med; w=ex.where(~bad[r.cex]&~jump[r.cex]).dropna()
         pre=w[(w.index>=r.date-pd.Timedelta(days=400))&(w.index<=r.date-pd.Timedelta(days=22+k))]; sym=w[(w.index>=r.date-pd.Timedelta(days=400))&(w.index<=r.date+pd.Timedelta(days=400))]; b=ex[r.date]+th
-        rows.append(dict(cex=r.cex,date=r.date.date(),core=r.core,k=k,beyond=100*b,n_pre=len(pre),p_pre=(pre<=b).mean(),n_sym=len(sym),p_sym=(sym<=b).mean()))
+        rows.append(dict(cex=r.cex,date=r.date.date(),core=r.core,k=k,beyond=100*b,n_pre=len(pre),p_pre=(pre<=b).mean(),n_sym=len(sym),p_sym=(sym<=b).mean(),excess=100*ex[r.date],p_excess=(sym<=ex[r.date]).mean()))
 Z=pd.DataFrame(rows); Z.to_csv('out/venue_placebo_pre.csv',index=False); print(Z.round(3).to_string(index=False))
 print('\n(5) do the tracked wallets move? share of reserves whose quantity equals the previous day')
 def same(c):

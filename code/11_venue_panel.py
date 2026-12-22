@@ -4,6 +4,16 @@
 import pandas as pd, numpy as np, os
 D='data/raw'; END=pd.Timestamp(os.environ.get('SAMPLE_END','2026-12-20')); rng=np.random.default_rng(5)
 T=pd.read_csv(f'{D}/cex_tokens_daily.csv.gz',parse_dates=['date']); T=T[T.date<=END]
+# A token that vanishes from an exchange's feed for up to 14 days and then returns is a gap in the data, not a withdrawal:
+# carry its last quantity forward. A token that does not return counts as zero.
+def fill_gaps(T):
+    out=[T]
+    for c,g in T.groupby('cex',sort=False):
+        q=g.pivot_table(index='date',columns='token',values='quantity',aggfunc='last'); u=g.pivot_table(index='date',columns='token',values='usd',aggfunc='last')
+        f=q.ffill(limit=14).where(q.isna()&q.bfill(limit=14).notna()); f=f.stack().dropna().rename('quantity')
+        if len(f): out.append(pd.concat([f,(u/q).ffill(limit=14).stack().reindex(f.index).mul(f).rename('usd')],axis=1).reset_index().assign(cex=c))
+    return pd.concat(out,ignore_index=True)
+T=fill_gaps(T)
 h=pd.read_csv(f'{D}/hacks_defillama.csv',parse_dates=['date'])
 h=h[(h.target_type=='CEX')&(h.amount_usd>=1e7)&(h.date>='2022-12-15')&(h.date<=END-pd.Timedelta(days=8))]
 names=sorted(T.cex.unique(),key=len,reverse=True)

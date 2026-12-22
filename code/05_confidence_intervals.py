@@ -28,17 +28,21 @@ def clusters(dates,gap=14):
         if (d[i]-d[i-1])/np.timedelta64(1,'D')>gap: g+=1
         lab[i]=g
     order=np.argsort(np.argsort(dates.values)); return lab[order]
+BASELINE=True  # compare with other windows of the same calendar year
+def nw_var_mean(x,L):  # Newey-West variance of a mean of overlapping windows
+    e=x-x.mean(); T_=len(e); return (e@e+2*sum((1-l/(L+1))*(e[l:]@e[:-l]) for l in range(1,min(L,T_-1)+1)))/T_**2
 def analyse(dates,a,b,c,cluster_by='prox'):
     F=window_sums(a,b)[c]; dates=pd.DatetimeIndex(pd.to_datetime(dates)).sort_values()
     v=F.reindex(dates); ok=v.notna().values; dates=dates[ok]; v=v.values[ok]
     excl=set(t+pd.Timedelta(days=k) for t in dates for k in range(-(b-a)-7,(b-a)+8))
     base=F.dropna(); base=base[~base.index.isin(list(excl))]
     ymean=base.groupby(base.index.year).mean()
-    dvals=v-ymean.reindex(dates.year).values
+    dvals=v-ymean.reindex(dates.year).values if BASELINE else v
     n=len(dvals); m=dvals.mean()
     g=clusters(pd.Series(dates)) if cluster_by=='prox' else pd.Series(dates.year).factorize()[0]
     G=len(np.unique(g)); u=pd.Series(dvals-m).groupby(g).sum().values
-    se=np.sqrt(G/(G-1)*np.sum(u**2))/n if G>1 else np.nan
+    vb=sum((np.sum(dates.year==y)/len(dates))**2*nw_var_mean(base[base.index.year==y].values,2*(b-a+1)) for y in set(dates.year)) if BASELINE else 0  # the same-year mean is itself an estimate
+    se=np.sqrt(G/(G-1)*np.sum(u**2)/n**2+vb) if G>1 else np.nan
     tc=stats.t.ppf(.975,G-1) if G>1 else np.nan
     p=2*stats.t.sf(abs(m/se),G-1) if G>1 else np.nan
     mde=(tc+stats.norm.ppf(.8))*se if G>1 else np.nan
