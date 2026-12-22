@@ -12,6 +12,9 @@ cexb=cex[bal].loc['2023-01-01':].interpolate(limit=3).sum(axis=1,min_count=len(b
 fr=pd.read_csv(f'{D}/macro_fred_daily.csv',parse_dates=['date']).pivot(index='date',columns='series',values='value')
 fg=pd.read_csv(f'{D}/crypto_fear_greed_daily.csv',parse_dates=['date']).set_index('date').fear_greed
 dex=pd.read_csv(f'{D}/dex_volume_daily.csv',parse_dates=['date']).set_index('date').dex_volume_usd
+# DefiLlama stocks are stamped 00:00 UTC, so the value dated t is the end of day t-1. Coin Metrics days are dated by the day
+# that ends. Moving DefiLlama stocks back one day aligns both (checked: undated, TVL follows the previous day's prices).
+st,cat,cexb=[s.set_axis(s.index-pd.Timedelta(days=1)) for s in (st,cat,cexb)]
 idx=pd.date_range('2019-01-01',END)
 dl=lambda s: (np.log(s.reindex(idx).where(lambda x:x>0)).diff()*1e4)  # bps
 Y=pd.DataFrame({
@@ -30,7 +33,7 @@ for l in (1,2,3): X[f'rb{l}']=rb.shift(l); X[f're{l}']=re.shift(l)
 X=pd.concat([X,pd.get_dummies(idx.dayofweek,prefix='d',drop_first=True).set_index(idx).astype(float)],axis=1)
 AR={}
 for c in Y:
-    d=pd.concat([Y[c],Y[c].shift(1).rename('l1'),X],axis=1).dropna()
+    d=pd.concat([Y[c],X],axis=1).dropna()
     m=sm.OLS(d[c],sm.add_constant(d.drop(columns=c))).fit()
     AR[c]=m.resid.reindex(idx); print(f'{c:18s} n={len(d)} R2={m.rsquared:.3f} sd_resid={m.resid.std():.1f}bps start={d.index[0].date()}')
 AR=pd.DataFrame(AR); AR.to_csv('out/abnormal_daily_nowins.csv' if NOWINS else 'out/abnormal_daily.csv')

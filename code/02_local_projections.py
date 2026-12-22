@@ -5,6 +5,13 @@ import os; END=pd.Timestamp(os.environ.get('SAMPLE_END','2026-12-20'))  # last d
 p=pd.read_csv(f'{D}/panel_weekly.csv',parse_dates=['week']).set_index('week').loc[:END-pd.Timedelta(days=6)]
 import sys; sys.path.insert(0,'code'); from news_data import daily_news, add_weekly, NEWS_END
 p=add_weekly(p)  # news shares without days of failed GDELT coverage
+# DefiLlama stocks are stamped 00:00 UTC: the value dated t is the end of day t-1. Take the end of each Sunday.
+def _wk(f,col,cat_=None):
+    d=pd.read_csv(f'{D}/{f}',parse_dates=['date'])
+    if cat_: d=d[d.category==cat_]
+    s=d.groupby('date')[col].sum(); s.index=s.index-pd.Timedelta(days=1); return s.resample('W-MON',label='left',closed='left').last().reindex(p.index)
+p['defi_tvl_usd']=_wk('defi_tvl_total_daily.csv','tvl_usd'); p['stablecoin_supply_usd']=_wk('stablecoins_total_daily.csv','total_circulating_usd')
+p['tvl_lending_topN']=_wk('defi_tvl_by_category_daily.csv','tvl_usd','Lending'); p['cex_reserves_top20_usd']=_wk('cex_reserves_daily.csv','reserves_usd')
 cm=pd.read_csv(f'{D}/market_coinmetrics_daily.csv',parse_dates=['date'])
 sc=cm.pivot(index='date',columns='asset',values='SplyCur').resample('W-MON',label='left',closed='left').last()
 m=pd.read_csv(f'{D}/cyber_panel_monthly.csv',parse_dates=['month']).set_index('month')

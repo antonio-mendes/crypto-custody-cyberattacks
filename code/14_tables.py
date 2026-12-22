@@ -26,13 +26,15 @@ w('shocks',out)
 z=R.merge(R[R.start=='2022-01'][['shock','outcome','h','b','t']],on=['shock','outcome','h'],suffixes=('','_22')); z=z[(z.start=='2021-01')&(z.t.abs()>1.96)]
 w('significant',[f"{N[a.shock]} & {Yn[a.outcome]} & {a.h} & {sg(a.b,2)} & {sg(a.t,1)} & {a.q:.2f} & {sg(a.b_22,2)} & {sg(a.t_22,1)} \\\\" for a in z.itertuples()])
 # Table: hacked exchanges
-V=pd.read_csv('out/venue_panel.csv'); P=pd.read_csv('out/venue_placebo.csv'); out=[]
+V=pd.read_csv('out/venue_panel.csv'); P=pd.read_csv('out/venue_placebo.csv'); Q2=pd.read_csv('out/venue_placebo_pre.csv'); out=[]
 for core in (True,False):
     if not core: out.append(r'\midrule')
     for a in V[(V.k==7)&(V.core==core)].itertuples():
         b=V[(V.date==a.date)&(V.k==14)&(V.event==a.event)].iloc[0]; q=P[(P.date==a.date)&(P.event==a.event)].set_index('k')
         f=lambda x:'$<$0.01' if x<.01 else f'{x:.2f}'
-        out.append(f"{a.cex}, {pd.Timestamp(a.date):%b %Y} & {a.base_bn:.1f} & {sg(a.theft,1)} & {sg(a.excess,1)} & {sg(a.beyond_theft,1)} & {f(q.p_low_net[7])} & {sg(b.beyond_theft,1)} & {f(q.p_low_net[14])} & {sg(q.peers_pct[7],1)} ({f(q.peers_p_high[7])}) \\\\")
+        # below the line no coins left tracked wallets, so the theft is not added back: change and p refer to the excess
+        s=Q2[(Q2.date==a.date)&(Q2.cex==a.cex)].set_index('k'); pc='p_sym' if core else 'p_excess'; v7,v14=(sg(a.beyond_theft,1),sg(b.beyond_theft,1)) if core else ('--',sg(b.excess,1))
+        out.append(f"{a.cex}, {pd.Timestamp(a.date):%b %Y} & {a.base_bn:.1f} & {sg(a.theft,1) if core else '--'} & {sg(a.excess,1)} & {v7} & {f(s[pc][7])} & {v14} & {f(s[pc][14])} & {sg(q.peers_pct[7],1)} ({f(q.peers_p_high[7])}) \\\\")
 w('venues',out)
 # Table: gross flows
 G=pd.read_csv('out/gross_flows.csv'); out=[]
