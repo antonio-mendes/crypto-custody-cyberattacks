@@ -1,7 +1,8 @@
 import pandas as pd, numpy as np, statsmodels.api as sm, warnings
 warnings.filterwarnings('ignore')
 rng=np.random.default_rng(2027)
-D='data'
+D='data/raw'
+import os; END=pd.Timestamp(os.environ.get('SAMPLE_END','2026-12-20'))  # last day of the sample
 AR=pd.read_csv('out/abnormal_daily.csv',index_col=0,parse_dates=True)
 ai=pd.read_csv('lists/set_i_ai_enabled_disclosures.csv',parse_dates=['disclosure_date'])
 ctl=pd.read_csv('lists/set_ii_non_ai_incidents.csv',parse_dates=['disclosure_date'])
@@ -48,7 +49,7 @@ for c in cols[:2]:
     perm=np.array([(lambda s:y[s].mean()-y[~s].mean())(rng.permutation(w)) for _ in range(5000)]); print('diff',c,round(d),'p',(np.abs(perm)>=abs(d)).mean(), 'FTX value',round(float(F[c].get(pd.Timestamp('2022-11-08')))))
 print(le[le.customers_whole=='no'][['date','event','kind']].to_string())
 # surge regime: weekly abnormal change; baseline 2023-2024; surge = 2025-01 onward; late = 2026-06 onward
-W=AR.loc['2023-01-02':'2026-11-08',cols].resample('W-SUN').sum()
+W=AR.loc['2023-01-02':END,cols].resample('W-SUN').sum()
 X=pd.DataFrame({'surge':(W.index>='2025-01-01').astype(float),'late':(W.index>='2026-06-01').astype(float)},index=W.index)
 print('weeks',len(W),'surge weeks',int(X.surge.sum()),'late',int(X.late.sum()))
 for c in cols:
@@ -59,9 +60,9 @@ for c in cols:
 cm=pd.read_csv(f'{D}/market_coinmetrics_daily.csv',parse_dates=['date'])
 for a in ('btc','eth'):
     s=cm[cm.asset==a].set_index('date'); x=s.SplyExNtv/s.SplyCur*100
-    print(a,{d:round(float(x[d]),1) for d in ['2023-01-01','2025-01-01','2025-07-01','2026-01-01','2026-06-01','2026-11-14']}, 'ExNtv',{d:round(float(s.SplyExNtv[d])/1e6,2) for d in ['2025-02-20','2026-10-28']})
+    print(a,{d:round(float(x[d]),1) for d in ['2023-01-01','2025-01-01','2025-07-01','2026-01-01','2026-06-01',END.strftime('%Y-%m-%d')]}, 'ExNtv',{d:round(float(s.SplyExNtv[d])/1e6,2) for d in ['2025-02-20','2026-10-28']})
 st=pd.read_csv(f'{D}/stablecoins_total_daily.csv',parse_dates=['date']).set_index('date').total_circulating_usd
-print('stable $B',{d:round(float(st[d])/1e9,1) for d in ['2023-01-01','2025-01-01','2026-01-01','2026-06-01','2026-11-14']})
+print('stable $B',{d:round(float(st[d])/1e9,1) for d in ['2023-01-01','2025-01-01','2026-01-01','2026-06-01',END.strftime('%Y-%m-%d')]})
 # Binance/Bybit vs peers
 cex=pd.read_csv(f'{D}/cex_reserves_daily.csv',parse_dates=['date']).pivot(index='date',columns='cex',values='reserves_usd')
 for nm,t,theft in [('Bybit','2025-02-21',1.46e9),('Binance','2026-10-29',6.36e9)]:

@@ -1,7 +1,10 @@
 import pandas as pd, numpy as np, statsmodels.api as sm, warnings
 warnings.filterwarnings('ignore')
-D='data'
-p=pd.read_csv(f'{D}/panel_weekly.csv',parse_dates=['week']).set_index('week').loc[:'2026-11-02']
+D='data/raw'
+import os; END=pd.Timestamp(os.environ.get('SAMPLE_END','2026-12-20'))  # last day of the sample
+p=pd.read_csv(f'{D}/panel_weekly.csv',parse_dates=['week']).set_index('week').loc[:END-pd.Timedelta(days=6)]
+import sys; sys.path.insert(0,'code'); from news_data import daily_news, add_weekly, NEWS_END
+p=add_weekly(p)  # news shares without days of failed GDELT coverage
 cm=pd.read_csv(f'{D}/market_coinmetrics_daily.csv',parse_dates=['date'])
 sc=cm.pivot(index='date',columns='asset',values='SplyCur').resample('W-MON',label='left',closed='left').last()
 m=pd.read_csv(f'{D}/cyber_panel_monthly.csv',parse_dates=['month']).set_index('month')

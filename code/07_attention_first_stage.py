@@ -1,17 +1,17 @@
 # Attention first stage for sets (i) and (ii): GDELT news share on days 0-2 vs days -35 to -8,
 # spike = top decile of the same statistic over all days in the same year. Then event study on spike dates.
 import pandas as pd, numpy as np, sys
-D='data'
-g=pd.read_csv(f'{D}/gdelt_news_volume_daily.csv',parse_dates=['date'])
-g.loc[g.total_articles<=0,'share_per_10k']=float('nan')
-P=g.pivot_table(index='date',columns='series',values='share_per_10k').asfreq('D')
+D='data/raw'
+import os; END=pd.Timestamp(os.environ.get('SAMPLE_END','2026-12-20'))  # last day of the sample
+import sys; sys.path.insert(0,'code'); from news_data import daily_news, add_weekly, NEWS_END
+P=daily_news()
 def stat(s):
     l=np.log(s.where(s>0))
     post=l.rolling(3,min_periods=2).mean().shift(-2)          # days 0..2
     pre=l.rolling(28,min_periods=14).mean().shift(8)          # days -35..-8
     return post-pre
-S=pd.DataFrame({'cyber':stat(P[['cyberattack','data_breach','ransomware']].sum(axis=1,min_count=3)),'crypto':stat(P['crypto_hack']),'aiscam':stat(P[['crypto_ai_scam','deepfake_scam','ai_phishing']].sum(axis=1,min_count=3))})
-S=S['2019':'2026-11-10']
+S=pd.DataFrame({'cyber':stat(P[['cyberattack','data_breach','ransomware']].sum(axis=1,min_count=3)),'crypto':stat(P['crypto_hack']),'aiscam':stat(P.reindex(columns=['crypto_ai_scam','deepfake_scam','ai_phishing']).sum(axis=1,min_count=2))})  # aiscam: exploratory only
+S=S['2019':min(END-pd.Timedelta(days=4),NEWS_END-pd.Timedelta(days=2))]
 # threshold: 90th percentile of the statistic over all days in the same year
 thr=S.groupby(S.index.year).quantile(.9)
 ai=pd.read_csv('lists/set_i_ai_enabled_disclosures.csv',parse_dates=['disclosure_date'])
