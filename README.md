@@ -32,11 +32,13 @@ Requires Python 3 with pandas, numpy, scipy, statsmodels, matplotlib and request
 - `16_sensitivity.py`, `17_news_spacing.py`: sensitivity of Table 7 and Table 2b.
 - `18_reserve_identity.py`, `19_control_checks.py`: refill, data quality and placebo checks for Table 7; controls, shock definitions and winsorising for Tables 2 to 5.
 - `20_episode_details.py`: lending TVL around DeFi exploits, the Binance path and gaps in token feeds (Section 6 text).
+- `21_subperiods.py`: event studies estimated separately for 2019-2022 and 2023-2026, with the difference between the two.
 - `news_data.py`: removes days on which GDELT coverage failed (news series end on 2 October 2026). Used by the scripts above.
-- `04_figures.py`, `14_tables.py`, `15_macros.py`: figures, tables and numbers quoted in the text. Run last.
+- `04_figures.py`, `14_tables.py`, `15_macros.py`: figures, tables and numbers quoted in the text. Run after the scripts above.
+- `22_short_version_tables.py`: tables of a shorter version of the paper. Run last.
 
 ## Changes
-- December 2026: sample extended to 20 December 2026. News series end on 2 October 2026, because GDELT coverage failed after that date; the first version of the paper used them until 14 November 2026. New analysis of gross flows, news-defined events and hacked exchanges in constant prices. Download script added. DefiLlama stocks are dated to the day that has just ended (they were one day late), the daily regression no longer includes the lagged outcome, intervals include the uncertainty of the same-year mean, and short gaps in token feeds are filled.
+- December 2026: sample extended to 20 December 2026. News series end on 2 October 2026, because GDELT coverage failed after that date; the first version of the paper used them until 14 November 2026. New analysis of gross flows, news-defined events and hacked exchanges in constant prices. Download script added. DefiLlama stocks are dated to the day that has just ended (they were one day late), the daily regression no longer includes the lagged outcome, intervals include the uncertainty of the same-year mean, and short gaps in token feeds are filled. Event studies by period (2019-2022 and 2023-2026) added.
 - November 2026: first version.
 
 ## License
